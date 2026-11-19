@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5A3825">
+<title>Catalogue quincaillerie</title>
+<style>
+:root{
+  --ink:#5A3825; --steel:#7A6350; --zinc:#EADCC3; --paper:#F4ECDD; --card:#FFFFFF;
+  --brass:#D2A06A; --brass-d:#8A4B1E; --rust:#A63A22; --ok:#5F7A3A; --line:#DCCBAA;
+  --text:#3A2418; --muted:#7A6350;
+  color-scheme: light;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Roboto,system-ui,sans-serif;background:var(--paper);color:var(--text);font-size:16px;line-height:1.4;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+header{background:var(--ink);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;font-weight:700;letter-spacing:.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font-size:12px;font-weight:400;color:#E5D3B8;margin-top:1px}
+.iconbtn{min-width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.1);padding:0 12px;font-size:14px;gap:6px;grid-auto-flow:column}
+.iconbtn.on{background:var(--brass);color:#3A2418;font-weight:700}
+.search{margin-top:12px;position:relative}
+.search input{width:100%;height:46px;border-radius:12px;border:0;padding:0 14px 0 42px;background:#fff;color:#3A2418;font-size:16px}
+.search svg{position:absolute;left:13px;top:13px;width:20px;height:20px;stroke:#7A6350}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:var(--hh,118px);z-index:4}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;background:var(--zinc);color:var(--text);font-size:14px;border:1px solid transparent}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.count{padding:12px 16px 4px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:8px 16px 96px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){.grid{grid-template-columns:repeat(5,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.thumb{aspect-ratio:4/3;background:var(--zinc);position:relative;overflow:hidden;display:grid;place-items:center}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .mono{font-size:34px;font-weight:700;letter-spacing:1px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.tag{position:absolute;left:8px;top:8px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--rust);color:#fff}
+.tag.low{background:var(--brass);color:#3A2418}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info .n{font-size:15px;font-weight:700;line-height:1.25}
+.info .m{font-size:13px;color:var(--muted)}
+.price{margin-top:auto;padding-top:6px;font-size:16px;font-weight:700;color:var(--brass-d)}
+.price small{font-weight:400;color:var(--muted);font-size:12px}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
+
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));height:56px;border-radius:28px;padding:0 20px;background:var(--brass);color:#3A2418;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.28);display:none;align-items:center;gap:8px;z-index:6}
+body.gestion .fab{display:flex}
+
+.overlay{position:fixed;inset:0;background:rgba(50,30,18,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sh-head{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line);z-index:2}
+.sh-head h2{flex:1;font-size:18px}
+.x{width:44px;height:44px;border-radius:10px;font-size:22px;background:var(--zinc)}
+.sh-body{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.hero{border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:var(--zinc);display:grid;place-items:center}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .mono{font-size:56px;font-weight:700;color:#fff}
+.bigprice{font-size:26px;font-weight:700;color:var(--brass-d)}
+.bigprice small{font-size:14px;color:var(--muted);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:13px;padding:4px 10px;border-radius:14px;background:var(--zinc)}
+.pill.ok{background:var(--ok);color:#fff}.pill.low{background:var(--brass);color:#3A2418}.pill.out{background:var(--rust);color:#fff}
+table.specs{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.specs td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+table.specs tr:last-child td{border-bottom:0}
+table.specs td:first-child{color:var(--muted);width:42%}
+table.specs td:last-child{font-weight:700}
+h3{font-size:15px;color:var(--muted);font-weight:400}
+.btn{height:50px;border-radius:12px;padding:0 18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.main{background:var(--ink);color:#fff}
+.btn.wa{background:#1F9D55;color:#fff}
+.btn.alt{background:var(--zinc)}
+.btn.danger{background:none;color:var(--rust);border:1px solid var(--rust)}
+.btns{display:flex;flex-direction:column;gap:10px}
+@media (min-width:480px){.btns.two{flex-direction:row}.btns.two>*{flex:1}}
+
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+label input,label select,label textarea{width:100%;min-width:0;height:48px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--card);color:var(--text);font-size:16px}
+label textarea{height:auto;min-height:80px;padding:10px 12px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two-col>label{min-width:0}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end}
+.srow input{height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--card);color:var(--text);font-size:15px;width:100%}
+.srow button{height:44px;border-radius:10px;background:var(--zinc);font-size:18px}
+.photo-pick{display:flex;gap:10px;align-items:center}
+.photo-pick img{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--zinc)}
+.note{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:40;font-size:15px;display:none;max-width:90%}
+</style>
+</head>
+<body>
+<header id="hd">
+  <div class="top">
+    <h1 id="title">Catalogue<small id="sub"></small></h1>
+    <button class="iconbtn" id="btnGerer" aria-label="Mode gestion">Gérer</button>
+    <button class="iconbtn" id="btnSet" aria-label="Réglages" style="display:none">⚙</button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Chercher un produit, une marque, une référence" autocomplete="off">
+  </div>
+</header>
+<nav class="chips" id="chips" aria-label="Catégories"></nav>
+<div class="count" id="count"></div>
+<main class="grid" id="grid"></main>
+<button class="fab" id="fab"><span style="font-size:22px">+</span> Ajouter un produit</button>
+
+<div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var K_P='qc_products_v1', K_S='qc_settings_v1';
+var COLORS=['#8B5A3C','#A9774F','#6F4A33','#B08A5B','#7A5A44','#9C6B3F','#8A6A4A','#A0522D','#6B4F3A'];
+
+var SAMPLE=[
+ {nom:'Ciment CPJ 45',categorie:'Construction',marque:'Sococim',ref:'CIM-45',prix:3800,unite:'sac',stock:120,desc:'Ciment polyvalent pour béton, mortier et enduits.',specs:[['Poids','50 kg'],['Classe','CPJ 45'],['Usage','Béton, maçonnerie, enduit']]},
+ {nom:'Fer à béton HA 10',categorie:'Construction',marque:'',ref:'FER-10',prix:2600,unite:'barre',stock:300,desc:'Acier haute adhérence pour armatures.',specs:[['Diamètre','10 mm'],['Longueur','12 m'],['Type','Haute adhérence']]},
+ {nom:'Fer à béton HA 12',categorie:'Construction',marque:'',ref:'FER-12',prix:3700,unite:'barre',stock:200,desc:'Acier haute adhérence pour poteaux et semelles.',specs:[['Diamètre','12 mm'],['Longueur','12 m'],['Type','Haute adhérence']]},
+ {nom:'Sable lavé',categorie:'Construction',marque:'',ref:'SAB-01',prix:15000,unite:'m³',stock:30,desc:'Sable lavé pour mortier et enduits fins.',specs:[['Granulométrie','0/4 mm'],['Livraison','Sur demande']]},
+ {nom:'Peinture acrylique blanc mat',categorie:'Peinture',marque:'Seigneurie',ref:'PEI-AB5',prix:18500,unite:'seau',stock:24,desc:'Peinture murale intérieure, finition mate.',specs:[['Contenance','5 L'],['Rendement','10 à 12 m²/L'],['Séchage','2 h'],['Application','Rouleau, pinceau']]},
+ {nom:'Peinture glycéro brillante',categorie:'Peinture',marque:'',ref:'PEI-GB1',prix:6500,unite:'pot',stock:4,desc:'Peinture brillante pour boiseries et métaux.',specs:[['Contenance','1 L'],['Séchage','8 h'],['Diluant','White-spirit']]},
+ {nom:'Rouleau à peindre 18 cm',categorie:'Peinture',marque:'',ref:'ROU-18',prix:1500,unite:'pièce',stock:40,desc:'Rouleau avec manche pour murs lisses.',specs:[['Largeur','18 cm'],['Poil','12 mm']]},
+ {nom:'Tuyau PVC pression Ø32',categorie:'Plomberie',marque:'',ref:'PVC-32',prix:3200,unite:'barre',stock:60,desc:'Tuyau PVC pour adduction d’eau froide.',specs:[['Diamètre','32 mm'],['Longueur','6 m'],['Pression','PN 10']]},
+ {nom:'Robinet de lavabo chromé',categorie:'Plomberie',marque:'',ref:'ROB-L1',prix:7500,unite:'pièce',stock:18,desc:'Mitigeur chromé pour lavabo.',specs:[['Finition','Chromé'],['Raccord','1/2 pouce'],['Type','Mitigeur']]},
+ {nom:'Colle PVC',categorie:'Plomberie',marque:'',ref:'COL-PVC',prix:2200,unite:'tube',stock:3,desc:'Colle pour assemblage de tuyaux PVC.',specs:[['Contenance','250 ml'],['Prise','Rapide']]},
+ {nom:'Câble électrique 2,5 mm²',categorie:'Électricité',marque:'',ref:'CAB-25',prix:32000,unite:'rouleau',stock:15,desc:'Câble H07V-U rigide pour prises et circuits.',specs:[['Section','2,5 mm²'],['Longueur','100 m'],['Type','H07V-U rigide'],['Couleurs','Bleu, rouge, vert/jaune']]},
+ {nom:'Disjoncteur 20 A',categorie:'Électricité',marque:'',ref:'DIS-20',prix:4500,unite:'pièce',stock:25,desc:'Disjoncteur modulaire monophasé.',specs:[['Calibre','20 A'],['Pôles','1P+N'],['Courbe','C']]},
+ {nom:'Ampoule LED E27',categorie:'Électricité',marque:'',ref:'LED-12',prix:1200,unite:'pièce',stock:0,desc:'Ampoule LED à culot à vis.',specs:[['Puissance','12 W'],['Culot','E27'],['Lumière','Blanc froid 6500 K']]},
+ {nom:'Prise 2P+T encastrable',categorie:'Électricité',marque:'',ref:'PRI-2T',prix:1800,unite:'pièce',stock:50,desc:'Prise de courant avec terre.',specs:[['Intensité','16 A'],['Tension','250 V']]},
+ {nom:'Marteau de menuisier',categorie:'Outillage',marque:'',ref:'MAR-30',prix:3500,unite:'pièce',stock:20,desc:'Marteau à manche bois, tête acier forgé.',specs:[['Poids','500 g'],['Manche','Bois']]},
+ {nom:'Perceuse à percussion 710 W',categorie:'Outillage',marque:'',ref:'PER-710',prix:42000,unite:'pièce',stock:6,desc:'Perceuse filaire pour béton, bois et métal.',specs:[['Puissance','710 W'],['Mandrin','13 mm'],['Alimentation','220 V']]},
+ {nom:'Meuleuse 115 mm',categorie:'Outillage',marque:'',ref:'MEU-115',prix:28000,unite:'pièce',stock:8,desc:'Meuleuse d’angle pour couper et poncer.',specs:[['Disque','115 mm'],['Puissance','750 W']]},
+ {nom:'Mètre ruban 5 m',categorie:'Outillage',marque:'',ref:'MET-5',prix:1500,unite:'pièce',stock:35,desc:'Mètre à ruban avec blocage.',specs:[['Longueur','5 m'],['Largeur ruban','19 mm']]},
+ {nom:'Brouette renforcée',categorie:'Outillage',marque:'',ref:'BRO-01',prix:38000,unite:'pièce',stock:5,desc:'Brouette de chantier à bac métallique.',specs:[['Capacité','90 L'],['Roue','Pneumatique'],['Bac','Acier']]},
+ {nom:'Vis à bois 4 × 40',categorie:'Visserie',marque:'',ref:'VIS-440',prix:1800,unite:'boîte',stock:60,desc:'Vis à bois tête fraisée, zinguées.',specs:[['Dimensions','4 × 40 mm'],['Quantité','200 vis'],['Tête','Fraisée']]},
+ {nom:'Clous 70 mm',categorie:'Visserie',marque:'',ref:'CLO-70',prix:1300,unite:'kg',stock:80,desc:'Pointes en acier pour charpente et coffrage.',specs:[['Longueur','70 mm'],['Vendu','Au kg']]},
+ {nom:'Boulon + écrou M10 × 60',categorie:'Visserie',marque:'',ref:'BOU-1060',prix:250,unite:'pièce',stock:400,desc:'Boulon à tête hexagonale avec écrou.',specs:[['Diamètre','M10'],['Longueur','60 mm'],['Matière','Acier zingué']]},
+ {nom:'Cadenas laiton 50 mm',categorie:'Serrurerie',marque:'',ref:'CAD-50',prix:4000,unite:'pièce',stock:22,desc:'Cadenas à anse acier, corps laiton.',specs:[['Largeur','50 mm'],['Clés','3 fournies']]},
+ {nom:'Serrure de porte à encastrer',categorie:'Serrurerie',marque:'',ref:'SER-E1',prix:9500,unite:'pièce',stock:12,desc:'Serrure à larder avec 3 clés.',specs:[['Entraxe','70 mm'],['Clés','3 fournies']]},
+ {nom:'Charnière 100 mm',categorie:'Serrurerie',marque:'',ref:'CHA-100',prix:700,unite:'pièce',stock:90,desc:'Charnière acier pour porte.',specs:[['Hauteur','100 mm'],['Finition','Zinguée']]}
+];
+
+var PROMPT=[
+'Tu es l’assistant de catalogue d’une quincaillerie au Sénégal. Je t’envoie une ou plusieurs photos d’un produit (emballage, étiquette ou produit seul). Analyse-les et réponds UNIQUEMENT avec un objet JSON valide, sans aucun texte avant ou après et sans balises de code.',
+'',
+'Champs à remplir :',
+'- nom : nom commercial complet en français, avec la taille ou la contenance (ex. « Peinture acrylique blanc mat 5 L »).',
+'- categorie : une seule parmi Construction, Peinture, Plomberie, Électricité, Outillage, Visserie, Serrurerie, Jardinage, Sanitaire, Quincaillerie générale.',
+'- marque : lue sur l’emballage, sinon "".',
+'- ref : référence ou code produit lu sur l’emballage, sinon "".',
+'- prix : nombre en FCFA, uniquement si un prix est lisible sur la photo, sinon 0.',
+'- unite : comment le produit se vend (pièce, sac, barre, boîte, rouleau, seau, pot, tube, kg, m, m², m³, paquet).',
+'- stock : toujours 0.',
+'- desc : 1 à 2 phrases simples sur l’usage du produit.',
+'- specs : tableau d’objets {"k":"nom de la caractéristique","v":"valeur avec unité"} : dimensions, diamètre, longueur, poids, contenance, puissance, tension, matière, couleur, norme, quantité par boîte, etc.',
+'',
+'Règles :',
+'1. N’invente rien. Si une information n’est ni lisible ni évidente, laisse "" (ou 0 pour le prix) et ne l’ajoute pas dans specs.',
+'2. Écris les valeurs avec leurs unités (12 mm, 5 L, 50 kg) et traduis tout en français.',
+'3. Si tu hésites sur l’identification du produit, écris « À vérifier » au début de desc.',
+'4. Si les photos montrent plusieurs produits différents, renvoie un tableau JSON d’objets, un par produit.',
+'',
+'Format exact :',
+'{"nom":"","categorie":"","marque":"","ref":"","prix":0,"unite":"pièce","stock":0,"desc":"","specs":[{"k":"","v":""}]}'
+].join('\n');
+
+var products=[], settings={nom:'Ma quincaillerie',whatsapp:'',pin:''};
+var st={q:'',cat:'Tout',gestion:false};
+
+function load(){
+  try{var p=JSON.parse(localStorage.getItem(K_P)||'null'); if(Array.isArray(p)) products=p;}catch(e){}
+  try{var s=JSON.parse(localStorage.getItem(K_S)||'null'); if(s&&typeof s==='object') for(var k in s) settings[k]=s[k];}catch(e){}
+  if(!products.length && !localStorage.getItem(K_P)){
+    products=SAMPLE.map(function(x,i){return {id:'p'+Date.now().toString(36)+i,nom:x.nom,categorie:x.categorie,marque:x.marque,ref:x.ref,prix:x.prix,unite:x.unite,stock:x.stock,desc:x.desc,specs:x.specs.map(function(r){return {k:r[0],v:r[1]};}),photo:''};});
+    saveP();
+  }
+}
+function saveP(){try{localStorage.setItem(K_P,JSON.stringify(products));}catch(e){toast('Mémoire pleine : retirez des photos.');}}
+function saveS(){try{localStorage.setItem(K_S,JSON.stringify(settings));}catch(e){}}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(n){return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n)||0))+' FCFA';}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function cats(){var m={};products.forEach(function(p){if(p.categorie)m[p.categorie]=1;});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,'fr');});}
+function colorOf(c){var h=0,i;c=c||'';for(i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))>>>0;return COLORS[h%COLORS.length];}
+function stockInfo(p){var s=Number(p.stock);if(s<=0)return{c:'out',t:'Rupture'};if(s<=5)return{c:'low',t:'Stock bas : '+s};return{c:'ok',t:'En stock'};}
+var $=function(id){return document.getElementById(id);};
+
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none';},2600);}
+
+/* ---------- Liste ---------- */
+function render(){
+  $('title').firstChild.nodeValue=settings.nom||'Catalogue';
+  $('sub').textContent=products.length+' produit'+(products.length>1?'s':'');
+  var c=cats();
+  if(st.cat!=='Tout'&&c.indexOf(st.cat)<0)st.cat='Tout';
+  $('chips').innerHTML=['Tout'].concat(c).map(function(x){return '<button class="chip'+(x===st.cat?' on':'')+'" data-cat="'+esc(x)+'">'+esc(x)+'</button>';}).join('');
+  var q=norm(st.q).trim();
+  var list=products.filter(function(p){
+    if(st.cat!=='Tout'&&p.categorie!==st.cat)return false;
+    if(!q)return true;
+    var hay=norm([p.nom,p.marque,p.ref,p.categorie,p.desc].concat((p.specs||[]).map(function(s){return s.k+' '+s.v;})).join(' '));
+    return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});
+  }).sort(function(a,b){return a.nom.localeCompare(b.nom,'fr');});
+  $('count').textContent=list.length+' résultat'+(list.length>1?'s':'');
+  if(!list.length){
+    $('grid').innerHTML='<div class="empty"><b>Aucun produit trouvé</b>'+(q?'Essayez un autre mot, ou une autre catégorie.':'Ajoutez votre premier produit avec le bouton Gérer.')+'</div>';
+  }else{
+    $('grid').innerHTML=list.map(function(p){
+      var s=stockInfo(p);
+      var th=p.photo?'<img src="'+p.photo+'" alt="">':'<span class="mono">'+esc((p.categorie||'?').slice(0,2).toUpperCase())+'</span>';
+      var tag=s.c==='ok'?'':'<span class="tag'+(s.c==='low'?' low':'')+'">'+esc(s.t)+'</span>';
+      return '<button class="card" data-id="'+esc(p.id)+'"><div class="thumb" style="'+(p.photo?'':'background:'+colorOf(p.categorie))+'">'+th+tag+'</div><div class="info"><span class="n">'+esc(p.nom)+'</span><span class="m">'+esc([p.marque,p.categorie].filter(Boolean).join(' – '))+'</span><span class="price">'+money(p.prix)+(p.unite?' <small>/ '+esc(p.unite)+'</small>':'')+'</span></div></button>';
+    }).join('');
+  }
+  document.body.classList.toggle('gestion',st.gestion);
+  $('btnGerer').classList.toggle('on',st.gestion);
+  $('btnGerer').textContent=st.gestion?'Gestion activée':'Gérer';
+  $('btnSet').style.display=st.gestion?'grid':'none';
+  setTimeout(function(){document.documentElement.style.setProperty('--hh',$('hd').offsetHeight+'px');},0);
+}
+
+/* ---------- Feuilles ---------- */
+var sheetOpen=false;
+function openSheet(html){
+  $('sheet').innerHTML=html;$('ov').classList.add('open');$('sheet').scrollTop=0;
+  if(!sheetOpen){sheetOpen=true;history.pushState({s:1},'');}
+}
+function closeSheet(fromPop){
+  $('ov').classList.remove('open');
+  if(sheetOpen){sheetOpen=false;if(!fromPop)history.back();}
+}
+window.addEventListener('popstate',function(){if(sheetOpen){sheetOpen=false;$('ov').classList.remove('open');}});
+$('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeSheet();});
+function head(t){return '<div class="sh-head"><h2>'+esc(t)+'</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>';}
+
+function detail(id){
+  var p=products.find(function(x){return x.id===id;});if(!p)return;
+  var s=stockInfo(p);
+  var hero=p.photo?'<img src="'+p.photo+'" alt="">':'<span class="mono">'+esc((p.categorie||'?').slice(0,2).toUpperCase())+'</span>';
+  var specs=(p.specs||[]).filter(function(r){return r.k||r.v;});
+  var h=head(p.nom)+'<div class="sh-body">'+
+   '<div class="hero" style="'+(p.photo?'':'background:'+colorOf(p.categorie))+'">'+hero+'</div>'+
+   '<div class="bigprice">'+money(p.prix)+(p.unite?' <small>/ '+esc(p.unite)+'</small>':'')+'</div>'+
+   '<div class="row"><span class="pill '+s.c+'">'+esc(s.t)+'</span>'+(p.categorie?'<span class="pill">'+esc(p.categorie)+'</span>':'')+(p.marque?'<span class="pill">'+esc(p.marque)+'</span>':'')+(p.ref?'<span class="pill">Réf. '+esc(p.ref)+'</span>':'')+'</div>'+
+   (p.desc?'<p>'+esc(p.desc)+'</p>':'')+
+   (specs.length?'<div><h3 style="margin-bottom:8px">Caractéristiques</h3><table class="specs">'+specs.map(function(r){return '<tr><td>'+esc(r.k)+'</td><td>'+esc(r.v)+'</td></tr>';}).join('')+'</table></div>':'')+
+   '<div class="btns">'+
+   (settings.whatsapp?'<a class="btn wa" href="'+waLink(settings.whatsapp,'Bonjour, je suis intéressé par : '+p.nom+(p.ref?' (réf. '+p.ref+')':'')+' – '+money(p.prix)+'. Est-il disponible ?')+'">Commander sur WhatsApp</a>':'')+
+   '<a class="btn alt" href="'+waLink('',shareText(p))+'">Partager la fiche</a>'+
+   (st.gestion?'<div class="btns two"><button class="btn main" data-act="edit" data-id="'+esc(p.id)+'">Modifier</button><button class="btn danger" data-act="del" data-id="'+esc(p.id)+'">Supprimer</button></div>':'')+
+   '</div></div>';
+  openSheet(h);
+}
+function waLink(num,text){return 'https://wa.me/'+String(num||'').replace(/\D/g,'')+'?text='+encodeURIComponent(text);}
+function shareText(p){
+  var t='*'+p.nom+'*\n'+money(p.prix)+(p.unite?' / '+p.unite:'')+'\n';
+  if(p.desc)t+=p.desc+'\n';
+  (p.specs||[]).forEach(function(r){if(r.k||r.v)t+='• '+r.k+' : '+r.v+'\n';});
+  return t+'\n'+(settings.nom||'');
+}
+
+function specRow(k,v){return '<div class="srow"><label>Nom<input class="sk" value="'+esc(k)+'" placeholder="Ex. Diamètre"></label><label>Valeur<input class="sv" value="'+esc(v)+'" placeholder="Ex. 12 mm"></label><button type="button" data-act="rmspec" aria-label="Retirer">×</button></div>';}
+var formPhoto='';
+function form(id,draft){
+  var p=id?products.find(function(x){return x.id===id;}):null;
+  p=p||draft||{nom:'',categorie:st.cat!=='Tout'?st.cat:'',marque:'',ref:'',prix:'',unite:'pièce',stock:0,desc:'',specs:[{k:'',v:''}],photo:''};
+  formPhoto=p.photo||'';
+  var dl='<datalist id="dlc">'+cats().map(function(c){return '<option value="'+esc(c)+'">';}).join('')+'</datalist>';
+  openSheet(head(id?'Modifier le produit':'Nouveau produit')+'<div class="sh-body" data-id="'+esc(id||'')+'" id="frm">'+(!id&&!draft?'<button type="button" class="btn alt" data-act="ai">Remplir avec une photo (IA)</button>':'')+
+   '<label>Nom du produit<input id="f_nom" value="'+esc(p.nom)+'" placeholder="Ex. Ciment CPJ 45"></label>'+
+   '<div class="two-col"><label>Catégorie<input id="f_cat" list="dlc" value="'+esc(p.categorie)+'" placeholder="Ex. Plomberie"></label><label>Marque<input id="f_mar" value="'+esc(p.marque)+'"></label></div>'+dl+
+   '<div class="two-col"><label>Prix (FCFA)<input id="f_prix" type="number" inputmode="numeric" min="0" value="'+esc(p.prix)+'"></label><label>Vendu par<input id="f_uni" value="'+esc(p.unite)+'" placeholder="pièce, sac, kg…"></label></div>'+
+   '<div class="two-col"><label>Quantité en stock<input id="f_stock" type="number" inputmode="numeric" min="0" value="'+esc(p.stock)+'"></label><label>Référence<input id="f_ref" value="'+esc(p.ref)+'"></label></div>'+
+   '<label>Description<textarea id="f_desc">'+esc(p.desc)+'</textarea></label>'+
+   '<div><h3 style="margin-bottom:8px">Caractéristiques</h3><div id="specs" style="display:flex;flex-direction:column;gap:8px">'+(p.specs&&p.specs.length?p.specs:[{k:'',v:''}]).map(function(r){return specRow(r.k,r.v);}).join('')+'</div><button type="button" class="btn alt" data-act="addspec" style="margin-top:10px;height:44px;width:100%">+ Ajouter une caractéristique</button></div>'+
+   '<div><h3 style="margin-bottom:8px">Photo</h3><div class="photo-pick"><img id="f_prev" alt="" '+(formPhoto?'src="'+formPhoto+'"':'style="visibility:hidden"')+'><div class="btns"><label class="btn alt" style="height:44px;cursor:pointer">Choisir une photo<input id="f_file" type="file" accept="image/*" style="display:none"></label><button type="button" class="btn alt" data-act="nophoto" style="height:44px">Retirer la photo</button></div></div></div>'+
+   '<button class="btn main" data-act="save">Enregistrer</button></div>');
+}
+
+function aiSheet(){
+  openSheet(head('Ajouter avec une photo')+'<div class="sh-body">'+
+   '<p><b>1.</b> Copiez le prompt.</p><button class="btn main" data-act="copyprompt">Copier le prompt</button>'+
+   '<p><b>2.</b> Collez-le dans Claude avec la photo du produit.</p>'+
+   '<p><b>3.</b> Copiez la réponse de Claude et collez-la ici.</p>'+
+   '<textarea id="ai_t" placeholder="Collez ici la réponse de Claude" style="min-height:160px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--text);font-size:13px"></textarea>'+
+   '<button class="btn main" data-act="doai">Ajouter au catalogue</button></div>');
+}
+function copyText(t){var ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(t);ok=true;}}catch(e){}
+  if(!ok){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy');}catch(e){}a.remove();}
+  return ok;}
+function normSpecs(sp){
+  if(Array.isArray(sp))return sp.map(function(r){if(Array.isArray(r))return {k:String(r[0]||''),v:String(r[1]||'')};return {k:String((r&&(r.k||r.nom||r.name))||''),v:String((r&&(r.v||r.valeur||r.value))||'')};}).filter(function(r){return r.k||r.v;});
+  if(sp&&typeof sp==='object')return Object.keys(sp).map(function(k){return {k:k,v:String(sp[k])};});
+  return [];
+}
+function parseAI(txt){
+  var t=String(txt).replace(/```json|```/gi,'').trim();
+  var a=t.search(/[\[{]/);if(a<0)throw 0;
+  var open=t[a],close=open==='['?']':'}',b=t.lastIndexOf(close);if(b<a)throw 0;
+  var d=JSON.parse(t.slice(a,b+1));if(!Array.isArray(d))d=[d];
+  return d.filter(function(x){return x&&x.nom;}).map(function(x,i){return {id:'p'+Date.now().toString(36)+i,nom:String(x.nom),categorie:String(x.categorie||''),marque:String(x.marque||''),ref:String(x.ref||''),prix:Number(x.prix)||0,unite:String(x.unite||'pièce'),stock:Number(x.stock)||0,desc:String(x.desc||''),specs:normSpecs(x.specs),photo:''};});
+}
+function saveForm(){
+  var nom=$('f_nom').value.trim();
+  if(!nom){toast('Indiquez le nom du produit.');$('f_nom').focus();return;}
+  var specs=[].map.call(document.querySelectorAll('#specs .srow'),function(r){return {k:r.querySelector('.sk').value.trim(),v:r.querySelector('.sv').value.trim()};}).filter(function(r){return r.k||r.v;});
+  var id=$('frm').getAttribute('data-id');
+  var obj={nom:nom,categorie:$('f_cat').value.trim(),marque:$('f_mar').value.trim(),ref:$('f_ref').value.trim(),prix:Number($('f_prix').value)||0,unite:$('f_uni').value.trim(),stock:Number($('f_stock').value)||0,desc:$('f_desc').value.trim(),specs:specs,photo:formPhoto};
+  if(id){var i=products.findIndex(function(x){return x.id===id;});obj.id=id;products[i]=obj;}
+  else{obj.id='p'+Date.now().toString(36);products.push(obj);}
+  saveP();render();closeSheet();toast('Produit enregistré');
+}
+function resize(file,cb){
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var m=640,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h));
+    var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.72));
+  };im.src=r.result;};
+  r.readAsDataURL(file);
+}
+
+function settingsSheet(){
+  openSheet(head('Réglages')+'<div class="sh-body">'+
+   '<label>Nom de la quincaillerie<input id="s_nom" value="'+esc(settings.nom)+'"></label>'+
+   '<label>Numéro WhatsApp pour les commandes<input id="s_wa" type="tel" inputmode="tel" value="'+esc(settings.whatsapp)+'" placeholder="221771234567"></label>'+
+   '<p class="note">Avec l’indicatif du pays, sans « + » ni espaces. Le bouton « Commander sur WhatsApp » apparaît alors sur chaque fiche.</p>'+
+   '<label>Code PIN du mode gestion (facultatif)<input id="s_pin" type="password" inputmode="numeric" maxlength="8" value="'+esc(settings.pin)+'" placeholder="4 chiffres"></label>'+
+   '<button class="btn main" data-act="saveset">Enregistrer les réglages</button>'+
+   '<hr style="border:0;border-top:1px solid var(--line)">'+
+   '<h3>Sauvegarde du catalogue</h3>'+
+   '<button class="btn alt" data-act="export">Exporter (copier le catalogue)</button>'+
+   '<button class="btn alt" data-act="import">Importer un catalogue</button>'+
+   '<button class="btn danger" data-act="reset">Remettre les produits d’exemple</button>'+
+   '</div>');
+}
+function exportSheet(){
+  openSheet(head('Exporter')+'<div class="sh-body"><p class="note">Copiez ce texte et gardez-le (WhatsApp, e-mail, notes). Il contient tous vos produits.</p><textarea id="x_t" readonly style="min-height:200px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--text);font-size:12px">'+esc(JSON.stringify(products))+'</textarea><button class="btn main" data-act="copy">Copier</button></div>');
+}
+function importSheet(){
+  openSheet(head('Importer')+'<div class="sh-body"><p class="note">Collez ici un catalogue exporté. Il remplacera les produits actuels.</p><textarea id="i_t" style="min-height:200px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--text);font-size:12px"></textarea><button class="btn main" data-act="doimport">Importer</button></div>');
+}
+function pinSheet(){
+  openSheet(head('Mode gestion')+'<div class="sh-body"><label>Code PIN<input id="pin_in" type="password" inputmode="numeric" maxlength="8" autofocus></label><button class="btn main" data-act="pinok">Déverrouiller</button></div>');
+  setTimeout(function(){var e=$('pin_in');if(e)e.focus();},250);
+}
+
+/* ---------- Événements ---------- */
+$('q').addEventListener('input',function(e){st.q=e.target.value;render();});
+$('chips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(b){st.cat=b.getAttribute('data-cat');render();}});
+$('grid').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)detail(b.getAttribute('data-id'));});
+$('btnGerer').addEventListener('click',function(){
+  if(st.gestion){st.gestion=false;render();toast('Mode gestion désactivé');}
+  else if(settings.pin){pinSheet();}
+  else{st.gestion=true;render();toast('Mode gestion activé');}
+});
+$('btnSet').addEventListener('click',settingsSheet);
+$('fab').addEventListener('click',function(){form(null);});
+$('sheet').addEventListener('change',function(e){
+  if(e.target.id==='f_file'&&e.target.files[0]){resize(e.target.files[0],function(d){formPhoto=d;var i=$('f_prev');i.src=d;i.style.visibility='visible';});}
+});
+$('sheet').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.getAttribute('data-act'),id=b.getAttribute('data-id');
+  if(a==='close')closeSheet();
+  else if(a==='edit')form(id);
+  else if(a==='del'){if(confirm('Supprimer ce produit ?')){products=products.filter(function(x){return x.id!==id;});saveP();render();closeSheet();toast('Produit supprimé');}}
+  else if(a==='addspec'){$('specs').insertAdjacentHTML('beforeend',specRow('',''));}
+  else if(a==='rmspec'){var r=b.closest('.srow');if(r)r.remove();}
+  else if(a==='nophoto'){formPhoto='';var i=$('f_prev');i.removeAttribute('src');i.style.visibility='hidden';}
+  else if(a==='ai')aiSheet();
+  else if(a==='copyprompt')toast(copyText(PROMPT)?'Prompt copié':'Copie impossible, réessayez');
+  else if(a==='doai'){
+    try{var L=parseAI($('ai_t').value);if(!L.length)throw 0;
+      if(L.length===1){form(null,L[0]);toast('Vérifiez le prix et le stock, puis enregistrez');}
+      else{L.forEach(function(x){products.push(x);});saveP();render();closeSheet();toast(L.length+' produits ajoutés');}
+    }catch(x){toast('Réponse illisible : collez le JSON donné par Claude.');}
+  }
+  else if(a==='save')saveForm();
+  else if(a==='saveset'){settings.nom=$('s_nom').value.trim()||'Ma quincaillerie';settings.whatsapp=$('s_wa').value.replace(/\D/g,'');settings.pin=$('s_pin').value.trim();saveS();render();closeSheet();toast('Réglages enregistrés');}
+  else if(a==='export')exportSheet();
+  else if(a==='import')importSheet();
+  else if(a==='copy'){var t=$('x_t');t.select();var ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(t.value);ok=true;}else ok=document.execCommand('copy');}catch(x){try{ok=document.execCommand('copy');}catch(y){}}toast(ok?'Catalogue copié':'Sélectionnez le texte et copiez-le');}
+  else if(a==='doimport'){
+    try{var d=JSON.parse($('i_t').value);if(!Array.isArray(d))throw 0;
+      products=d.filter(function(x){return x&&x.nom;}).map(function(x,i){return {id:x.id||('p'+Date.now().toString(36)+i),nom:String(x.nom),categorie:x.categorie||'',marque:x.marque||'',ref:x.ref||'',prix:Number(x.prix)||0,unite:x.unite||'',stock:Number(x.stock)||0,desc:x.desc||'',specs:Array.isArray(x.specs)?x.specs:[],photo:x.photo||''};});
+      saveP();render();closeSheet();toast(products.length+' produits importés');
+    }catch(x){toast('Texte invalide : collez un catalogue exporté.');}
+  }
+  else if(a==='reset'){if(confirm('Remplacer tous vos produits par les exemples ?')){localStorage.removeItem(K_P);products=[];load();render();closeSheet();toast('Exemples restaurés');}}
+  else if(a==='pinok'){if($('pin_in').value===settings.pin){st.gestion=true;render();closeSheet();toast('Mode gestion activé');}else{toast('Code incorrect');$('pin_in').value='';}}
+});
+
+load();render();
+window.addEventListener('resize',function(){document.documentElement.style.setProperty('--hh',$('hd').offsetHeight+'px');});
+})();
+</script>
+</body>
+</html>

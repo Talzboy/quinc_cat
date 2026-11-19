@@ -1,0 +1,6 @@
+{
+  "appId": "com.quincaillerie.catalogue",
+  "appName": "Catalogue Quincaillerie",
+  "webDir": "www",
+  "android": { "backgroundColor": "#5A3825" }
+}

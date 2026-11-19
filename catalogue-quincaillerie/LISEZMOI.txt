@@ -1,0 +1,10 @@
+CATALOGUE QUINCAILLERIE : obtenir l'APK
+
+1. Créez un dépôt GitHub (ex. catalogue-quincaillerie).
+2. Envoyez-y tout le contenu de ce dossier (y compris le dossier caché .github).
+3. Ouvrez l'onglet "Actions" : la construction démarre toute seule (5 à 8 minutes).
+4. Cliquez sur l'exécution terminée, puis téléchargez "catalogue-quincaillerie-apk" en bas de page.
+5. Dézippez, copiez app-debug.apk sur le téléphone et installez-le
+   (autorisez "sources inconnues" si Android le demande).
+
+Test rapide sans APK : ouvrez www/index.html dans un navigateur.
