@@ -17,15 +17,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm ci
-      - run: npx cap add android
-      - run: npx cap sync android
+      - name: Installer les dépendances
+        working-directory: catalogue-quincaillerie
+        run: npm ci
+      - name: Ajouter la plateforme Android
+        working-directory: catalogue-quincaillerie
+        run: npx cap add android
+      - name: Synchroniser Capacitor
+        working-directory: catalogue-quincaillerie
+        run: npx cap sync android
       - name: Compiler l'APK
-        working-directory: android
+        working-directory: catalogue-quincaillerie/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: catalogue-quincaillerie-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: catalogue-quincaillerie/android/app/build/outputs/apk/debug/app-debug.apk
