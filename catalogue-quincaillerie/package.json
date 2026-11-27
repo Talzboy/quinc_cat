@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Catalogue de produits pour quincaillerie",
+  "scripts": {
+    "sync:android": "npx cap sync android"
+  },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"
