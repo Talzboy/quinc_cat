@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5A3825">
 <link rel="icon" type="image/png" href="favicon.png">
-<title>Catalogue quincaillerie</title>
+<title>Quincaillerie KHADIM RASSOUL</title>
 <style>
 :root{
   --ink:#5A3825; --steel:#7A6350; --zinc:#EADCC3; --paper:#F4ECDD; --card:#FFFFFF;
@@ -179,12 +179,13 @@ var PROMPT=[
 '{"nom":"","categorie":"","marque":"","ref":"","prix":0,"unite":"pièce","stock":0,"desc":"","specs":[{"k":"","v":""}]}'
 ].join('\n');
 
-var products=[], settings={nom:'Ma quincaillerie',whatsapp:'',pin:''};
+var products=[], settings={nom:'Quincaillerie KHADIM RASSOUL',whatsapp:'',pin:''};
 var st={q:'',cat:'Tout',gestion:false};
 
 function load(){
   try{var p=JSON.parse(localStorage.getItem(K_P)||'null'); if(Array.isArray(p)) products=p;}catch(e){}
   try{var s=JSON.parse(localStorage.getItem(K_S)||'null'); if(s&&typeof s==='object') for(var k in s) settings[k]=s[k];}catch(e){}
+  if(settings.nom==='Ma quincaillerie'){settings.nom='Quincaillerie KHADIM RASSOUL';saveS();}
   if(!products.length && !localStorage.getItem(K_P)){
     products=SAMPLE.map(function(x,i){return {id:'p'+Date.now().toString(36)+i,nom:x.nom,categorie:x.categorie,marque:x.marque,ref:x.ref,prix:x.prix,unite:x.unite,stock:x.stock,desc:x.desc,specs:x.specs.map(function(r){return {k:r[0],v:r[1]};}),photo:''};});
     saveP();
@@ -205,7 +206,7 @@ function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clear
 
 /* ---------- Liste ---------- */
 function render(){
-  $('title').firstChild.nodeValue=settings.nom||'Catalogue';
+  $('title').firstChild.nodeValue=settings.nom||'Quincaillerie KHADIM RASSOUL';
   $('sub').textContent=products.length+' produit'+(products.length>1?'s':'');
   var c=cats();
   if(st.cat!=='Tout'&&c.indexOf(st.cat)<0)st.cat='Tout';
@@ -393,7 +394,7 @@ $('sheet').addEventListener('click',function(e){
     }catch(x){toast('Réponse illisible : collez le JSON donné par Claude.');}
   }
   else if(a==='save')saveForm();
-  else if(a==='saveset'){settings.nom=$('s_nom').value.trim()||'Ma quincaillerie';settings.whatsapp=$('s_wa').value.replace(/\D/g,'');settings.pin=$('s_pin').value.trim();saveS();render();closeSheet();toast('Réglages enregistrés');}
+  else if(a==='saveset'){settings.nom=$('s_nom').value.trim()||'Quincaillerie KHADIM RASSOUL';settings.whatsapp=$('s_wa').value.replace(/\D/g,'');settings.pin=$('s_pin').value.trim();saveS();render();closeSheet();toast('Réglages enregistrés');}
   else if(a==='export')exportSheet();
   else if(a==='import')importSheet();
   else if(a==='copy'){var t=$('x_t');t.select();var ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(t.value);ok=true;}else ok=document.execCommand('copy');}catch(x){try{ok=document.execCommand('copy');}catch(y){}}toast(ok?'Catalogue copié':'Sélectionnez le texte et copiez-le');}

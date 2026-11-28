@@ -1,4 +1,4 @@
-CATALOGUE QUINCAILLERIE : obtenir l'APK
+QUINCAILLERIE KHADIM RASSOUL : obtenir l'APK
 
 1. Créez un dépôt GitHub (ex. catalogue-quincaillerie).
 2. Envoyez-y tout le contenu de ce dossier (y compris le dossier caché .github).
