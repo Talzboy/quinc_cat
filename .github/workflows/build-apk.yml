@@ -26,6 +26,9 @@ jobs:
       - name: Synchroniser Capacitor
         working-directory: catalogue-quincaillerie
         run: npx cap sync android
+      - name: Générer les icônes Android
+        working-directory: catalogue-quincaillerie
+        run: npx capacitor-assets generate --android
       - name: Compiler l'APK
         working-directory: catalogue-quincaillerie/android
         run: |

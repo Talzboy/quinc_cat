@@ -7,4 +7,7 @@ CATALOGUE QUINCAILLERIE : obtenir l'APK
 5. Dézippez, copiez app-debug.apk sur le téléphone et installez-le
    (autorisez "sources inconnues" si Android le demande).
 
+L’APK utilise le logo de assets/icon-only.png comme icône Android.
+Les icônes sont générées automatiquement pendant la compilation GitHub Actions.
+
 Test rapide sans APK : ouvrez www/index.html dans un navigateur.
